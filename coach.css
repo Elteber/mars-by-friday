@@ -1,0 +1,152 @@
+/* The flight strip and the advisor share the existing cockpit palette. */
+#modes{width:min(390px,100%);gap:clamp(6px,1vw,18px)}
+#modes button{min-width:0;line-height:1.15}
+#landActions:has(#resumeCity:not([hidden])) button{font-size:14px;letter-spacing:0;padding:0 10px}
+#landActions:has(#resumeCity:not([hidden])) svg{display:none}
+#landActions:has(#resumeCity:not([hidden])) #resumeCity{order:-1;background:var(--mint);color:#082522}
+#trail i{width:6px}
+#trail{gap:3px}
+#guideGo{pointer-events:auto;font-size:13px;min-height:44px;background:#20303f;padding:0 12px;color:var(--mint);border:0;margin:6px 0 0}
+#guideGo:hover{background:#193b43}
+#bridge{position:fixed;top:calc(var(--pad) + 60px);left:var(--pad);width:min(302px,31vw);z-index:3;--glow:var(--mint);filter:drop-shadow(0 5px 15px #03102242)}
+#bridge.urgent{--glow:#ffad75}
+[data-mode=air] #bridge{left:auto;right:var(--pad)}
+.walking #bridge,.panorama #bridge,body:not([data-mode=air],[data-mode=free]) #bridge,[data-game=cities] #radio{display:none}
+#bridge #command{position:static;width:100%;max-width:none;display:flex;justify-content:space-between;align-items:center;text-align:left;color:var(--glow);padding:5px 10px;clip-path:none}
+#command span{text-align:right}
+#command b{font-size:14px}
+#shortcuts{display:flex;background:#111d2cec;border-left:3px solid var(--glow);border-top:1px solid var(--line)}
+#shortcuts button{flex:1;min-width:44px;min-height:44px;padding:0 8px;border:0;border-radius:0;background:none;font-size:13px;white-space:nowrap}
+#shortcuts button:hover,#shortcuts #askBrok[aria-expanded=true]{background:#24404a;color:var(--mint)}
+#shortcuts button+button{border-left:1px solid var(--line)}
+#shortcuts #openX{flex:0 0 auto;font-weight:800}
+#openX::before{content:'';display:inline-block;width:18px;height:18px;margin-right:5px;vertical-align:-4px;background:url(assets/brands/twerter.svg) center/contain no-repeat}
+@media(max-width:980px){
+ #shortcuts #openX{padding-inline:6px}
+ #openX::before{width:15px;height:15px;vertical-align:-3px;margin-right:3px}
+}
+#advice{background:linear-gradient(115deg,#112433fa,#0a1422e8);padding:0 13px 12px;border-left:3px solid var(--glow);clip-path:var(--cut)}
+#advice small{color:var(--glow)}
+#bridge #askBrok[aria-expanded=false]{color:var(--mint)}
+#askBrok[aria-expanded=false]:after{content:"＋"}
+#advice h2{font-size:19px;letter-spacing:-.4px}
+#advice p{font-size:14px;line-height:1.36;margin:5px 0 11px;text-wrap:pretty}
+#advice .close{margin-right:-9px;min-width:44px;min-height:44px}
+#advice button{min-height:44px;font-size:13px;padding:0 9px}
+#advice .close{font-size:22px}
+#doTip,#upgradeHere{background:var(--glow,var(--mint));color:#09242a;border:0;flex:1}
+:is(#doTip,#upgradeHere):hover:enabled{filter:brightness(1.13)}
+#upgradeHere{width:100%;margin-bottom:8px;font-size:16px}
+#upgradeHere:disabled{background:#202e40;color:var(--grey)}
+#building{width:min(405px,94vw);padding:14px 18px 18px}
+#building .close{margin-left:auto}
+#building img{display:block;width:74px;height:74px}
+#building #limits{background:#07101d;padding:5px 12px;font-size:14px}
+#limits .row{padding-block:5px}
+#limits:empty{display:none}
+.limiting{color:#ffad75}
+#building p{margin-block:12px}
+#buildingActions{display:flex;gap:6px;flex-wrap:wrap}
+#buildingActions button{flex:1;padding:0 6px;font-size:13px}
+#useReserve{width:100%;color:var(--mint)}
+@media(max-width:980px){
+ #bridge{width:265px}
+ #bridge #command b{font-size:12px}
+ #advice p{font-size:13px}
+}
+@media(max-width:760px) and (orientation:portrait){
+ #bridge,[data-mode=air] #bridge{inset:51px 10px auto;width:auto;pointer-events:none}
+ #bridge>*{pointer-events:auto}
+ #bridge #command{width:calc(100% - 152px);display:grid;justify-items:start;padding:2px 6px;min-height:44px}
+ #bridge #command span{font-size:11px;text-align:left}
+ #shortcuts{margin-top:46px;width:fit-content}
+ [data-mode=air] #shortcuts{margin-top:4px}
+ #shortcuts button{flex:none;padding-inline:12px}
+ #advice{position:relative;max-height:calc(100dvh - 337px);overflow:auto;padding-bottom:8px}
+ #advice h2{font-size:16px;padding-right:24px}
+ #advice .close{position:absolute;top:0;right:9px}
+ #advisorName{display:none}
+ #advice p{margin:4px 0 7px;font-size:12px}
+ #advice .row:first-child{height:8px}
+ #bridge:has(#advice:not([hidden])){z-index:4}
+ [data-game=cities] #warning,[data-game=cities] #lifeTotal{top:186px;left:auto;width:43vw}
+ [data-game=cities]:has(#advice:not([hidden])) :is(#warning,#lifeTotal){display:none}
+ [data-game=cities] #lifeTotal{top:249px}
+ [data-game=learn] #trial p:first-of-type{display:block;font-size:11px}
+ [data-game=learn] #trial{width:175px}
+ [data-game=learn]:has(#trial:not([hidden])) #warning{left:190px}
+ #modes #language{min-width:36px}
+ #modes{margin-inline:auto}
+ #landActions:has(#resumeCity:not([hidden])) button{font-size:12px;padding:0 7px}
+}
+@media(max-width:760px) and (max-height:710px) and (orientation:portrait){
+ #advice{max-height:calc(100dvh - 335px)}
+ [data-mode=air] #advice{max-height:calc(100dvh - 165px)}
+ #guide{padding-block:5px}
+}
+@media(max-height:650px) and (orientation:landscape){
+ #shortcuts button{padding-inline:3px}
+ #openX::before{display:none}
+ #bridge,[data-mode=air] #bridge{width:240px;top:59px}
+ [data-mode=air] #bridge{right:10px}
+ #advice{max-height:calc(100dvh - 158px);overflow:auto}
+ #advice h2{font-size:15px}
+ #advice p,#advice button{font-size:12px}
+ #advice p{margin:4px 0}
+ #advice small{font-size:10px}
+ #bridge #command{min-height:44px}
+ #shortcuts button{font-size:12px}
+ #guideGo{margin-block:-4px -6px}
+}
+#nextLesson{width:100%;margin-bottom:14px;color:var(--mint)}
+#command b{min-width:0;overflow-wrap:anywhere}
+#bridge #command.alert span{font-size:12px}
+#bridge button:focus-visible,#guideGo:focus-visible{outline-offset:-3px}
+#bridge #command:focus-visible{outline-color:var(--mint)}
+#advisorName,#tipTitle{text-wrap:balance}
+@media(max-width:760px) and (orientation:portrait){
+ #bridge #command b,#bridge #command.alert span{font-size:11px;line-height:1.16}
+}
+@media(max-height:710px) and (orientation:portrait){
+ [data-mode=air] #bridge:has(#advice:not([hidden])) #advice{box-shadow:0 12px 22px #000b}
+ #guideGo{margin-block:2px -2px}
+}
+#trial #trialAdvice{display:block;font-size:13px;margin:6px 0}
+#trialHelp{width:100%;font-size:13px;padding:0 6px;min-height:44px;color:var(--mint)}
+@media(max-width:760px){
+ #trial #trialAdvice{font-size:11px}
+ #trialHelp{font-size:11px}
+ #guideGo{font-size:12px}
+}
+
+/* Early warnings stay with the lesson, then move into the supply trial. */
+#baseAlert{--accent:#ffb579;pointer-events:auto;color:#fff4db}
+#baseAlert.impact{--accent:#ff927e}
+#baseAlert small,#baseCountdown{font-size:11px;color:var(--accent);letter-spacing:.2px;text-transform:none}
+#baseAlert h2{display:block;font-size:17px;margin:5px 0}
+#baseAlert p{display:block;font-size:13px;margin:4px 0 8px;line-height:1.35}
+#baseRespond,#relief{width:100%;min-height:44px;font-size:13px}
+#baseRespond{background:var(--accent);color:#28180e;border:0}
+#baseRespond:hover{filter:brightness(1.1)}
+#relief{margin:8px 0;color:var(--mint)}
+.scene>#baseAlert{position:fixed;z-index:3;top:calc(var(--pad) + 115px);left:var(--pad);width:min(282px,32vw);padding:12px 15px;background:var(--panel);border-left:3px solid var(--accent);clip-path:var(--cut)}
+#guide #baseAlert,#trial #baseAlert{border-top:1px solid var(--line);margin-top:7px;padding-top:7px}
+#guide:has(#baseAlert:not([hidden])) #instruction,#trial:has(#baseAlert:not([hidden])) :is(#trialAdvice,#trialHelp){display:none}
+@media(max-width:760px){
+ .scene>#baseAlert{top:143px;width:min(290px,94vw)}
+ #trial:has(#baseAlert:not([hidden])){width:min(280px,94vw)}
+ #baseAlert p{font-size:12px}
+ body:has(#baseAlert:not([hidden])):has(#warning:is(.low,.empty)) :is(#trial,.scene>#baseAlert){top:196px}
+ body:has(#trial #baseAlert:not([hidden])) #warning{left:10px}
+}
+@media(max-height:590px) and (orientation:landscape){
+ .scene>#baseAlert,#guide:has(#baseAlert:not([hidden])),#trial:has(#baseAlert:not([hidden])){top:100px;max-height:calc(100dvh - 200px);overflow:auto;pointer-events:auto}
+}
+body:has(#baseAlert:not([hidden])) #radio{display:none}
+#baseRespond:focus-visible{outline-offset:-4px;outline-color:#152439}
+@media(max-height:640px) and (orientation:portrait){
+ #trial:has(#baseAlert:not([hidden])) #trialReset{display:none}
+ #trial:has(#baseAlert:not([hidden])){max-height:calc(100dvh - 350px);overflow:auto}
+ #trial #baseAlert h2{margin-block:2px;font-size:15px}
+ #trial #baseAlert p{margin-bottom:4px}
+}

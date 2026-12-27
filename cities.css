@@ -1,0 +1,79 @@
+#end #continueCity,#cityPanel #charter{
+ background:linear-gradient(#ffb172,#ff7d40);clip-path:var(--cut);font-weight:750;color:#241611;width:100%;border:0;border-radius:0
+}
+#end #continueCity:focus-visible,#cityPanel #charter:focus-visible{outline-offset:-5px;outline-color:#152439}
+#end #continueCity:not([hidden])~:is(#again,#challenge){background:#192637;color:#fff4db}
+#end #continueCity:not([hidden])~button:focus-visible{outline-color:white}
+#end #continueCity:not([hidden])~button{margin-top:7px;height:44px}
+#cityBtn{--edge:var(--mint)}
+#cityBudget{margin:5px 0}
+#citySize{font-size:21px;letter-spacing:-.6px}
+#cityIncome{font-size:13px;color:var(--mint)}
+#cityFill{display:block;width:100%;height:6px;accent-color:var(--mint)}
+#cityPanel #cityHint{margin:9px 0 12px}
+#cityPanel #charter:disabled{background:#29394d;color:var(--grey)}
+#upgrades button{width:100%;border:0;border-left:3px solid transparent;text-align:left;justify-content:start;padding:5px 8px;gap:7px;border-radius:0;background:#ffffff06}
+#upgrades button+button{margin-top:3px}
+#upgrades img{width:50px;height:50px;filter:drop-shadow(0 2px 3px #02091388)}
+#upgrades :is(b,span){display:block;font-size:14px}
+#upgrades span{font-size:13px;font-weight:500;color:var(--grey)}
+#upgrades strong{margin-left:auto;font-size:14px;white-space:nowrap}
+#upgrades button.priority{border-color:var(--orange);background:linear-gradient(90deg,#ff9e5222,transparent)}
+#upgrades .priority:enabled strong{color:#ffb579}
+#upgrades button:disabled strong{color:#d39d94}
+#upgrades button:hover:enabled{background-color:#ffffff18}
+#cityTools{display:flex;align-items:center;margin-top:8px;gap:4px}
+#cityTools button{font-size:13px;min-width:44px;padding:0 6px}
+#cityTools #switchMap{flex:1}
+#cityTools [aria-pressed=true]{color:var(--mint);border-color:currentColor}
+#cityTools #cityReset{font-size:21px;background:none;border:0;color:var(--grey)}
+[data-game=cities] #locations .inhabited span{display:block;position:static;color:var(--mint);background:#081627e0;padding:3px 6px;border-radius:4px}
+[data-game=cities] #locations .inhabited i{display:none}
+[data-game=cities] #locations .inhabited[aria-pressed=true] span{color:#28180e;background:#ffa360;text-shadow:none}
+[data-game=cities] #locations .inhabited:before{display:none}
+[data-game=cities] #locations .inhabited:hover span{outline:2px solid ivory}
+@media(max-width:900px),(max-height:740px){
+ #upgrades img{width:36px;height:36px}
+ #upgrades button{padding:3px 5px}
+ #citySize{font-size:17px}
+ #cityPanel #cityHint{margin:5px 0}
+ #cityBudget{margin:0 0 3px}
+ #cityTools{margin-top:4px}
+}
+@media(max-height:700px) and (orientation:portrait),(max-height:470px) and (orientation:landscape){
+ #airPanel:has(#cityPanel:not([hidden])) #airCount,#airPanel:has(#cityPanel:not([hidden])) #airProduct{display:none}
+ #airPanel:has(#cityPanel:not([hidden])){display:grid;grid-template-columns:1fr auto 1fr}
+ #airPanel:has(#cityPanel:not([hidden]))>.row:first-child{grid-area:1/1;justify-content:start}
+ #airPanel:has(#cityPanel:not([hidden]))>.row:nth-child(2){grid-area:1/2}
+ #airPanel:has(#cityPanel:not([hidden]))>.row:nth-child(3){grid-area:1/3;justify-content:end}
+ #airPanel:has(#cityPanel:not([hidden])) h2{max-width:90px;font-size:12px}
+ #airPanel:has(#cityPanel:not([hidden])) .row{gap:1px}
+ #cityPanel,#cityTools{grid-column:1/-1}
+ #airPanel :is(#airZoom,#airClose){font-size:11px;padding:0 1px}
+}
+[data-game=cities][data-mode=air] #warning{display:none}
+#panorama svg{width:20px;height:20px}
+#panorama[aria-pressed=true]{color:var(--mint);border-color:currentColor}
+.panorama #panorama svg{transform:rotate(180deg)}
+.panorama #panorama path{d:path("M9 4V9H4m16 0h-5V4M4 15h5v5m6 0v-5h5")}
+[data-game=cities] #timeControls button{width:44px;min-height:44px}
+@media(max-width:360px){
+ [data-game=cities] #locations .inhabited span{font-size:10px;padding-inline:3px}
+ [data-game=cities] #locations button{width:38px;height:38px}
+ [data-game=cities] .stats b{font-size:13px}
+}
+#landActions{display:flex;gap:8px}
+#resumeCity{flex-shrink:0;min-height:44px;background:#13312f;color:var(--mint);border-color:#87f0d760;clip-path:var(--cut)}
+#resumeCity:focus-visible{outline-offset:-5px}
+@media(max-width:520px),(max-height:590px) and (orientation:landscape){
+ #landActions:has(#resumeCity:not([hidden])) button{font-size:13px;letter-spacing:0;padding:0 6px;gap:4px}
+ #landActions:has(#resumeCity:not([hidden])) svg{display:none}
+}
+#cityIntro{color:var(--mint);font-size:14px;text-wrap:pretty}
+#end:has(#continueCity:not([hidden])){padding:22px}
+@media(max-height:700px){
+ #end:has(#continueCity:not([hidden])){padding:14px;font-size:13px}
+ #end h1{margin:8px 0}
+ #recap{margin:7px 0}
+ #end #continueCity{margin-top:7px}
+}

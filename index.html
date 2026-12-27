@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="theme-color" content="#070c16">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Марс к пятнице</title>
+<link rel="stylesheet" href="game.css">
+<link rel="stylesheet" href="missions.css">
+<link rel="stylesheet" href="air.css">
+<link rel="stylesheet" href="cities.css">
+<link rel="stylesheet" href="campaign.css">
+<link rel="stylesheet" href="coach.css">
+<style>
+body:has(#fleet[open]){overflow:hidden}
+#fleet{background:#0e192b;color:#f8f6f1;width:min(670px,96vw);max-width:96vw;max-height:94dvh;padding:22px 26px;border:1px solid #394963;border-radius:20px;box-shadow:0 24px 80px #0009;font-size:15px;overscroll-behavior:contain}
+#fleet::backdrop{background:#030817b5;backdrop-filter:blur(4px)}
+#fleet button,#fleet select{min-height:40px;padding:0 12px;border-radius:9px;font-size:14px;font-weight:600}
+#fleet select{display:block;width:100%;margin-top:5px;background:#16253c;color:inherit;border:1px solid #42536c;font-family:inherit;cursor:pointer}
+#fleet :focus-visible{outline:2px solid white;outline-offset:2px}
+#fleet h2{margin-right:auto;font-size:28px}
+#fleet #closeFleet{font-size:24px;width:40px;border:0;background:transparent;color:var(--grey);font-weight:400}
+#fleet #closeFleet:hover{color:white;background:#25344b}
+#shop{margin-top:12px;color:#c1cbdb}
+#balance{margin-left:5px;color:white}
+#fleet #buyRover{color:var(--mint);border-color:#438074;background:#153137}
+#fleet #buyRover:enabled:hover{background:#1e454c}
+#fleet #buyRover:disabled,#fleet #assign:disabled{color:#adb9cd;background:#1a2539;border-color:transparent}
+.fleetSection,#newOrder{border-top:1px solid var(--line);margin-top:17px;padding-top:16px}
+#urgent{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:9px 0}
+#urgent button{gap:7px;min-height:44px}
+#urgent button span{font:600 13px ui-monospace,monospace;color:var(--tone)}
+#urgent button[aria-pressed=true]{background:#352521;color:#ffad84;border-color:var(--orange)}
+#urgentHint,#currentTrip,#fleetNotice,#orders p{font-size:13px;color:#afbed3}
+#rovers{display:flex;flex-wrap:wrap;gap:6px}
+#rovers button{gap:7px}
+#rovers button[aria-pressed=true]{color:var(--mint);border-color:var(--mint);background:#193433}
+#currentTrip{margin:10px 0;color:#d4deed}
+#orders{max-height:182px;overflow:auto}
+.order{display:grid;grid-template-columns:1fr 130px 40px;align-items:center;gap:8px;padding:6px 3px;border-top:1px solid #ffffff15}
+.order b{color:var(--tone);margin-right:10px}
+.order span{font-size:14px}
+#orders select{margin-top:0}
+#orders .remove{font-size:22px;background:none;border-color:transparent;color:#ffb49a}
+#orders .remove:hover{background:#482a2b}
+#fallbackLabel{display:flex;align-items:center;gap:8px;cursor:pointer;font-family:inherit;font-weight:400;font-size:13px;letter-spacing:0;text-transform:none;color:#ccd7e6;min-height:36px}
+#fallback{width:17px;height:17px;flex-shrink:0;accent-color:var(--mint);margin:0}
+#newOrder{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:7px;align-items:end}
+#newOrder label{font-size:10px;letter-spacing:1px}
+#newOrder select{padding:0 5px;color:#f8f6f1;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+#fleet #assign{background:var(--mint);color:#08211c}
+#fleet #doneFleet{background:var(--orange);color:#21150e;min-width:105px}
+#fleet #doneFleet:hover,#fleet #assign:enabled:hover{filter:brightness(1.12)}
+#dispatchFooter{margin-top:16px}
+@media(max-width:680px){
+ #fleet{padding:11px 14px;font-size:14px;border-radius:15px}
+ #fleet h2{font-size:clamp(16px,5.1vw,23px)}
+ #fleet button,#fleet select{font-size:13px;padding:0 8px;min-height:44px}
+ #fleet .row{gap:5px}
+ #shop{margin-top:6px}
+ #balance{margin:0;display:block}
+ #urgent button{flex-direction:column;gap:2px;padding:5px 2px;font-size:12px}
+ #urgentHint,#fleetNotice,#currentTrip,#orders p{font-size:12px}
+ .fleetSection,#newOrder{margin-top:9px;padding-top:9px}
+ #currentTrip{margin:6px 0}
+ #urgent{margin:6px 0}
+ #orders .order{padding-block:4px}
+ .order{grid-template-columns:1fr 105px 38px;gap:3px}
+ .order b{display:block}
+ .order span{font-size:12px}
+ #fallbackLabel{min-height:44px}
+ #newOrder{grid-template-columns:1fr 1fr}
+ #assign{grid-column:span 2}
+ #orders{max-height:155px}
+ #dispatchFooter{margin-top:10px}
+ #traffic{max-height:132px}
+ #traffic button{min-height:44px;font-size:12px}
+}
+</style>
+<header>
+ 
+ <div class="stats">
+ <div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M5 8h14M4 12h16M5 16h14"/></svg><label>Сол</label><b id="day"></b></div>
+ <div><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM15 9H9v6h6"/></svg><label>Касса</label><b id="cash"></b></div>
+ <div><svg viewBox="0 0 24 24"><path d="M3 19 10 11l4 4 7-10M14 5h7v7"/></svg><label id="stockLabel">Акция</label><b id="price"></b></div>
+ <div><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M9 9h6M3 21v-2l5-3 4 3 4-3 5 3v2"/></svg><label>Жители</label><b id="people"></b></div>
+ </div>
+</header>
+<main>
+<section class="scene">
+ <div class="mono" id="mission"></div>
+ <aside id="bridge" hidden>
+  <button id="command" hidden aria-haspopup="dialog"><b id="objectiveNow"></b><span id="headline"></span></button>
+  <nav id="shortcuts">
+   <button id="askBrok" aria-expanded="true" aria-controls="advice">Brok</button>
+   <button id="openX" translate="no" aria-haspopup="dialog">Twerter</button>
+   <button id="openTech" aria-haspopup="dialog">Технологии</button>
+  </nav>
+  <section id="advice">
+   <div class="row"><small id="advisorName"></small><button class="close" id="dismissTip" aria-label="Закрыть">×</button></div>
+   <h2 id="tipTitle" aria-live="polite"></h2><p id="tipBody"></p>
+   <div class="row"><button id="doTip"></button><button id="showTip"></button></div>
+  </section>
+ </aside>
+ <aside id="baseAlert" hidden>
+  <div class="row"><small id="basePhase"></small><b id="baseCountdown"></b></div>
+  <h2 id="baseThreat" role="status"></h2>
+  <p id="baseTip"></p>
+  <button id="baseRespond"></button>
+ </aside>
+ <aside id="guide" hidden aria-live="polite" aria-atomic="true">
+  <div class="brief"><small id="chapter"></small><span id="trail" aria-hidden="true"></span></div>
+  <h2 id="objective"></h2>
+  <p id="instruction"></p>
+  <button id="guideGo"></button>
+ </aside>
+ <section id="network" aria-labelledby="netTitle" hidden>
+  <div class="row"><h2 id="netTitle">StarDrink</h2><small id="satTotal">6 спутников · 2 орбиты</small></div>
+  <p id="signalStatus"></p>
+  <div id="dispatch"><b id="aiLabel"></b><p id="aiStatus"></p></div>
+  <div class="row"><button id="aiSwitch" aria-pressed="false">Включить Brok</button><button id="backToBase">К базе</button></div>
+ </section>
+ <div id="clock" role="timer" aria-label="Осталось в хард-режиме" hidden></div>
+ <button id="journal" aria-label="Журнал миссии" title="Журнал миссии" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 4h16v13H9l-5 4ZM8 9h8M8 13h5"/></svg></button>
+ <div id="support" hidden>
+  <div id="simActions">
+   <div id="dock">
+    <button id="cityBtn" class="command" hidden title="Города (1)" aria-controls="airPanel"><i>1</i><b>Города</b></button>
+    <button id="cargoBtn" class="command" title="Снарядить ракету (1)" aria-expanded="false"><i>1</i><b>Ракета</b></button>
+    <button id="networkBtn" class="command" hidden aria-controls="network" aria-expanded="false" title="Спутники и ИИ (5)"><i>5</i><b>Связь</b></button>
+    <button id="manageFleet" class="command" title="Автопарк (2)" aria-haspopup="dialog"><i>2</i><span id="fleetCount">1</span><b>Автопарк</b></button>
+    <button id="roadsBtn" class="command" title="Проложить дорогу (3)"><i>3</i><b>Дороги</b></button>
+    <button id="moveBtn" class="command" title="Перенести здание (4)"><i>4</i><b>Перенос</b></button>
+   </div>
+   <div id="timeControls">
+   <button id="panorama" hidden aria-pressed="false" title="Панорама Марса" aria-label="Панорама Марса"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+   <button id="pause" aria-pressed="false"></button>
+   <button id="rate" title="Скорость симуляции" aria-label="Сменить скорость симуляции">1×</button></div>
+  </div>
+  <div id="movePrompt" hidden>Выбери здание для переноса <button id="moveCancel">Отмена</button></div>
+  <div id="roadPanel" hidden>
+   <div class="row">
+    <select id="roadFrom" aria-label="Начало дороги"></select>
+    <strong>↔</strong>
+    <select id="roadTo" aria-label="Конец дороги"></select>
+    <select id="roadList" aria-label="Построенные дороги"></select>
+   </div>
+   <div class="row">
+    <button id="roadSave">Построить</button>
+    <button id="roadUndo">Шаг назад</button>
+    <button id="roadRemove" hidden>Удалить</button>
+    <button id="roadCancel">Отмена</button>
+   </div>
+   <p id="roadHint" role="status"></p>
+  </div>
+  <div id="reposition" hidden>
+   <span id="movingName"></span>
+   <button id="cancelMove">Отмена</button>
+   <button id="applyMove" disabled>Перенести</button>
+  </div>
+  <div id="gauges">
+   <button id="supplyBtn" hidden popovertarget="resupply" title="Поставки с орбиты (6)">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 10a10 10 0 0 1 20 0H2zm0 0 8 7m12-7-8 7M8 10q0-6 4-10 4 4 4 10M9 17h6v5H9z"/></svg>
+    <span>Поставки</span><b id="dropBadge"></b>
+   </button>
+  </div>
+  <section id="resupply" popover aria-labelledby="dropTitle">
+   <div class="row"><h2 id="dropTitle">Поставки с орбиты</h2>
+    <button class="close" popovertarget="resupply" popovertargetaction="hide" aria-label="Закрыть поставки">×</button></div>
+   <div class="row"><strong id="dropStatus"></strong><small id="dropETA"></small></div>
+   <progress id="dropProgress" aria-label="Спуск капсулы" max="10" value="0"></progress>
+   <p>Нажми на груз, чтобы добавить капсулу. Спуск занимает 10 с. Роверы заберут припасы в порту.</p>
+   <div id="dropGoods"></div>
+   <div class="row"><small id="dropCount"></small><small id="dropTotal"></small></div>
+   <div id="dropQueue" role="status"></div>
+   <div class="row">
+    <button id="repeatDrops" aria-pressed="false">Повторять</button>
+    <button id="stopDrops">Очистить очередь</button>
+   </div>
+   <p id="dropHint"></p>
+  </section>
+  <div id="warning" role="status"></div>
+  <div id="lifeTotal" hidden></div>
+ </div>
+ <div id="view">
+  <canvas id="planet" tabindex="0" aria-label="Марс. Вращение мышью или стрелками, масштаб колёсиком или клавишами плюс и минус. Home возвращает камеру. Для размещения используй WASD и Enter. Нажми на ровер, чтобы посмотреть его груз и время в пути. V открывает вид с поверхности, Q и E переключают объекты, Esc возвращает на карту."></canvas>
+  <button id="soundToggle" hidden popovertarget="audioSettings" aria-keyshortcuts="M">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M15.5 8.5a5 5 0 0 1 0 7M18 5a9.5 9.5 0 0 1 0 14"/><path class="quiet" d="m16 9 6 6m0-6-6 6"/></svg>
+  </button>
+  <section id="audioSettings" popover aria-labelledby="audioTitle">
+   <div class="row"><small id="audioTitle"></small><button class="close" id="closeAudio" popovertarget="audioSettings" popovertargetaction="hide">×</button></div>
+   <label for="effectsLevel"><span id="effectsLabel"></span><output id="effectsValue" for="effectsLevel" aria-hidden="true"></output></label>
+   <input type="range" min="0" max="100" id="effectsLevel" name="effects" autocomplete="off">
+   <label for="musicLevel"><span id="musicLabel"></span><output id="musicValue" for="musicLevel" aria-hidden="true"></output></label>
+   <input type="range" min="0" max="100" id="musicLevel" name="music" autocomplete="off">
+   <button id="muteAll" aria-keyshortcuts="M"></button>
+  </section>
+  <div id="locations"></div><div id="targets" hidden></div>
+  <div id="plotNames" aria-hidden="true"></div>
+  <div id="atmosphere" hidden>
+   <button id="sundial" title="Перевести местное время на 6 часов" aria-label="Перевести местное время на 6 часов"></button>
+   <span id="weather"></span>
+  </div>
+  <div id="siteHint" role="status" hidden></div>
+  <div class="tools">
+   <span id="zoom"></span>
+   <button id="globe" aria-label="Перелёты между базами" title="Перелёты между базами (7)" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>Перелёты</span></button>
+   <button id="center" aria-label="Вернуть камеру к центру"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/><circle cx="12" cy="12" r="1"/></svg></button>
+   <button id="out" aria-label="Отдалить">−</button>
+   <button id="in" aria-label="Приблизить">+</button>
+  </div>
+  <div id="flightStatus" role="status" hidden><span class="mono" id="flightPhase"></span><p id="flightLine"></p></div>
+  <button id="skip" hidden>Пропустить</button>
+  <div id="problem" hidden>Браузер не смог запустить WebGL. Открой игру с аппаратным ускорением или в другом браузере.</div>
+ </div>
+ <section id="airPanel" aria-labelledby="airName" hidden>
+  <div class="row"><small id="airCount"></small><button id="airClose">К базе ↩</button></div>
+  <div class="row"><button id="airPrev" aria-label="Предыдущая площадка">‹</button><h2 id="airName"></h2><button id="airNext" aria-label="Следующая площадка">›</button></div>
+  <div class="row"><strong id="airProduct"></strong><button id="airZoom">Ближе</button></div>
+  <div id="cityPanel" hidden>
+   <div id="cityBudget" class="row" title="Города получают доход каждые 8 секунд."><b id="citySize"></b><span id="cityIncome"></span></div>
+   <progress id="cityFill" max="1" value="0" aria-label="Заселение города"></progress>
+   <p id="cityHint"></p>
+   <div id="upgrades"></div>
+   <button id="charter">Основать город</button>
+  </div>
+  <div id="flightPanel">
+  <p id="airHelp"></p>
+  <div id="airRoute" hidden>
+   <div id="airStock"></div>
+   <div class="row">
+    <label>Груз<select id="airCargo"></select></label>
+    <label>Куда<select id="airTarget"></select></label>
+   </div>
+  </div>
+  <p id="airStatus" role="status"></p>
+  <progress id="airProgress" max="1" value="0" aria-label="Прогресс перелёта"></progress>
+  <button id="airAction"></button>
+  </div>
+  <div id="cityTools" hidden>
+   <button id="switchMap" title="Шаттл с грузом удвоит следующую группу переселенцев."></button>
+   <button id="nightMap" aria-pressed="false">Ночь</button>
+   <button id="cityPicture" title="Поделиться">Поделиться</button>
+   <button id="cityReset" aria-label="Начать заново" title="Начать заново">↺</button>
+  </div>
+ </section>
+ <button id="surfaceBtn" aria-keyshortcuts="V" aria-label="К поверхности" title="К поверхности · V"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19h20L15 7l-4 7-3-4zM4 5h4M6 3v4M13 11l2 2 2-2"/></svg>К поверхности</button>
+ <div id="surfaceBar" hidden>
+  <button id="prevSubject" aria-keyshortcuts="Q" aria-label="Предыдущий объект">‹</button>
+  <div><small id="focusType"></small><b id="focusName" aria-live="polite"></b></div>
+  <button id="nextSubject" aria-keyshortcuts="E" aria-label="Следующий объект">›</button>
+  <button id="toMap">К карте ↗</button>
+ </div>
+ <div id="surfaceTip" hidden></div>
+ <div id="inspectCar" hidden>
+  <div>
+   <div class="row"><b id="carNo"></b><strong id="carCargo"></strong></div>
+   <p id="carTrip"></p>
+   <span id="carBar"><i id="carProgress"></i></span>
+  </div>
+  <div><small id="carStage"></small><div id="carEta"></div></div>
+  <button id="carSettings" aria-label="Настроить маршруты ровера"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M9 6h8a3 3 0 0 1 0 6H7a3 3 0 0 0 0 6h8"/></svg><span>Маршруты</span></button>
+  <button id="dismissCar" aria-label="Закрыть карточку ровера">×</button>
+ </div>
+ <aside id="reports" hidden><div class="row"><small>Журнал миссии</small><button class="close" id="closeReports" aria-label="Закрыть журнал">×</button></div>
+ <div id="delivery" hidden>
+  <div class="row"><small id="shipped"></small><span id="stock"></span></div>
+  <div id="traffic"></div>
+ </div>
+ <div class="feed" aria-live="polite"><small id="source"></small><p id="log"></p></div></aside>
+ <div id="radio" role="status" hidden></div>
+</section>
+<section id="landing">
+ <div class="opening">
+ <h1>Марс<br><em>к пятнице</em></h1>
+ <div id="modes" role="group" aria-label="Режим игры">
+  <button id="learn" hidden></button>
+  <button id="dailyBtn"></button>
+  <button id="allModes" aria-haspopup="dialog"></button>
+  <a id="language" lang="en" hreflang="en" href="?lang=en" aria-label="Play in English" title="Play in English">EN</a>
+ </div>
+ <p id="modeInfo" aria-live="polite"></p><small id="unlock"></small></div>
+ <div class="destinations"><small>Выбери место посадки</small>
+ <div id="choices"></div>
+ <p id="perk"></p>
+ <div id="landActions">
+ <button id="land"><svg viewBox="0 0 24 24"><path d="M7 14Q8 4 21 3Q20 16 10 17ZM8 10l-5 1-1 5 5-2m7 2-1 5-5 1 2-5m-4 1-3 3"/><circle cx="15" cy="9" r="2"/></svg><span id="landLabel">Посадить ракету</span></button>
+ <button id="resumeCity" hidden>Мои города</button>
+ </div>
+ </div>
+ <div id="orbitHint"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></svg> Вращай планету <i></i> Колесо для масштаба</div>
+</section>
+<section id="play" hidden>
+ <div class="row"><h2>SpaceKeks · Груз</h2><small id="slots"></small><button id="closeCargo" class="close" aria-label="Свернуть груз">×</button></div>
+ <div id="cargoBrief" hidden><small id="cargoChapter"></small><p id="cargoHint" role="status"></p></div>
+ <div id="grid"></div>
+ <div id="planner" hidden>
+  <div id="planList"></div>
+  <button id="placeCargo">На карту ↗</button>
+ </div>
+ <div id="forecast"></div>
+ <button id="post"></button>
+ <button id="launch"></button>
+ <div class="row"><button id="wait"></button><button id="reset">Начать заново</button></div>
+</section>
+<section id="trial" hidden>
+ <small id="trialLabel">100 жителей · испытание</small>
+ <h2>Проверка автономности</h2>
+ <p id="trialAdvice">Поддерживай запасы воды, еды и кислорода 45 секунд подряд. Если запас иссякнет, отсчёт начнётся заново.</p>
+ <button id="trialHelp" hidden></button>
+ <div id="testTime"></div>
+ <progress id="testBar" max="45" value="0" aria-label="Время стабильного снабжения"></progress>
+ <p>Пока припасы в пути, следи за временем на шкалах. Перенос зданий поможет сократить маршрут.</p>
+ <p>При первых потерях можно снова отправить ракету с людьми, если хватит солов.</p>
+ <button id="trialReset">Начать заново</button>
+</section>
+<section id="end" hidden>
+ <h1 id="title"></h1><p id="goal"></p>
+ <small id="rank"></small><h2 id="score"></h2>
+ <p id="recap"></p>
+ <p id="cityIntro" hidden>Улучшай здания и заселяй другие площадки. На развитие городов получишь 20 млн.</p>
+ <button id="continueCity" hidden>Развивать города · без лимита времени</button>
+ <button id="challenge" hidden>Перейти в хард</button>
+ <button id="again">Ещё попытка</button>
+ <button id="shareResult">Поделиться</button>
+ <button id="download">Сохранить результат · PNG</button>
+ <p id="record" class="mono"></p>
+</section>
+</main>
+<dialog id="campaign" class="console" aria-labelledby="campaignTitle">
+ <div class="row"><h2 id="campaignTitle"></h2><button class="close" aria-label="Закрыть">×</button></div>
+ <div id="modeList"></div>
+ <form id="duelForm"><input id="duelCode" name="challenge" spellcheck="false" autocomplete="off" maxlength="100" aria-label="Код вызова" placeholder="MARS-…"><button id="joinDuel">Ввести код</button></form>
+ <p id="duelError" role="status"></p>
+</dialog>
+<dialog id="building" class="console" aria-labelledby="buildingTitle">
+ <div class="row"><div id="model"></div><div><small id="buildingSite"></small><h2 id="buildingTitle"></h2></div><button class="close" aria-label="Закрыть">×</button></div>
+ <p id="buildingInfo"></p><p id="buildingLine"></p><div id="limits"></div>
+ <p id="afterUpgrade"></p>
+ <button id="upgradeHere"></button>
+ <div id="buildingActions"><button id="routeHere"></button><button id="moveHere"></button><button id="zoomHere"></button></div>
+</dialog>
+<dialog id="control" class="console" aria-labelledby="controlTitle">
+ <div class="row"><h2 id="controlTitle"></h2><strong id="bank"></strong><button class="close" aria-label="Закрыть">×</button></div>
+ <div id="controlTabs"><button id="newsTab">События</button><button id="socialTab">Лента Twerter</button><button id="labTab">Технологии</button></div>
+ <div id="newsPane">
+  <p id="modeTarget"></p>
+  <section id="weatherStory"><small id="warningTime"></small><h2 id="danger"></h2><p id="consequence"></p><button id="prevent"></button><button id="useReserve"></button></section>
+  <div id="climate"><progress id="terraformBar" max="100" aria-label="Атмосфера"></progress><p id="climateText"></p><button id="seedAir"></button></div>
+  <p id="insight"></p><button id="relief" hidden></button><p id="domeChat"></p>
+  <button id="openGrowth">Развивать города</button>
+ </div>
+ <div id="socialPane" hidden>
+  <div id="melonProfile">
+   <img class="melonAvatar" src="assets/brands/melon-pusk-avatar.png" width="48" height="48" alt="">
+   <div><b id="melonName" translate="no"></b> <span translate="no">@melonpusk</span><p id="stockSummary"></p></div>
+   <img class="feedMark" src="assets/brands/twerter.svg" width="34" height="34" alt="">
+  </div>
+  <p id="pledged"></p>
+  <div id="pressRoom">
+   <small id="cooldown"></small>
+   <div id="posts">
+    <button id="promiseX"><span></span><b></b></button>
+    <button id="reportX"><span></span><b></b></button>
+    <button id="memeX"><span></span><b></b></button>
+   </div>
+   <p id="reaction" role="status" hidden></p>
+   <div id="timeline" role="region" tabindex="0"></div>
+  </div>
+ </div>
+ <div id="labPane" hidden><p id="techHelp"></p><div id="tree"></div></div>
+ <p id="feedback" role="status"></p><button id="nextLesson" hidden></button>
+ <div class="row"><button id="liveShare">Поделиться</button><button id="quit">К выбору режима</button></div>
+</dialog>
+<dialog id="shareBox" class="console" aria-labelledby="shareTitle">
+ <div class="row"><h2 id="shareTitle">Поделиться</h2><button class="close" aria-label="Закрыть">×</button></div>
+ <div id="shareBody"><div id="art"></div><div>
+ <div id="platforms"><button id="toX">X</button><button id="toThreads">Threads</button><button id="toInsta">Instagram</button><button id="toTikTok">TikTok</button></div>
+ <button id="exportPNG">Сохранить PNG</button>
+ <button id="copyChallenge"></button><input id="duelOutput" readonly aria-label="Код вызова">
+ <p id="shareInfo" role="status"></p>
+ </div></div>
+</dialog>
+<dialog id="fleet" aria-labelledby="fleetTitle">
+ <div class="row">
+  <h2 id="fleetTitle">Vesla · Автопарк</h2>
+  <small id="fleetTime">Ⅱ Пауза</small>
+  <button id="closeFleet" aria-label="Закрыть автопарк" autofocus>×</button>
+ </div>
+ <p id="fleetGuide" hidden></p>
+ <div id="aiReport" hidden></div>
+ <div class="row" id="shop">
+  <span>Касса <b id="balance"></b></span>
+  <button id="buyRover"></button>
+ </div>
+ <div class="fleetSection">
+  <b>Срочно в купол</b>
+  <div id="urgent" role="group" aria-label="Приоритет автопарка"></div>
+  <p id="urgentHint"></p>
+ </div>
+ <div class="fleetSection">
+  <div id="rovers" role="group" aria-label="Выбери ровер"></div>
+  <p id="currentTrip"></p>
+  <div id="orders"></div>
+  <label id="fallbackLabel"><input type="checkbox" id="fallback"> Брать другие рейсы в свободное время</label>
+ </div>
+ <form id="newOrder">
+  <label>Ресурс<select id="resource"></select></label>
+  <label>Откуда<select id="pickup"></select></label>
+  <label>Куда<select id="dropoff"></select></label>
+  <label>Приоритет<select id="priority"></select></label>
+  <button id="assign">+ Маршрут</button>
+ </form>
+ <div class="row" id="dispatchFooter">
+  <p id="fleetNotice" role="status"></p>
+  <button id="doneFleet">Готово</button>
+ </div>
+</dialog>
+
+<script src="language.js"></script>
+<script src="supply.js"></script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const modules=[
+ [tr('Энергия'),3,tr('Панели Vesla'),[],'M14 2 4 14h7l-1 8 10-13h-7z'],
+ [tr('Вода'),4,tr('Бурим лёд'),[0],'M12 2C10 6 5 11 5 15a7 7 0 0 0 14 0C19 11 14 6 12 2ZM8 15q0 3 3 3'],
+ [tr('Ферма'),5,tr('Еда и воздух'),[1],'M4 20C3 8 8 5 21 3c-1 14-7 18-17 17ZM3 22 15 10'],
+ [tr('Тоннель'),4,'The Snoring Company',[],'M2 20v-6a10 10 0 0 1 20 0v6h-4v-6a6 6 0 0 0-12 0v6zM9 20l2-5m4 5-2-5'],
+ [tr('Купол'),4,tr('На 100 мест'),[0,3],'M2 17a10 10 0 0 1 20 0zM8 17Q8 7 12 7t4 10M2 20h20M4 12h16'],
+ [tr('Экипаж'),5,tr('+50 жителей'),[2,4],'M9 14a5 5 0 1 0 0-10 5 5 0 1 0 0 10ZM2 21a7 7 0 0 1 14 0m0-16q7 4 0 8m2 3q4 2 4 5'],
+ ['StarDrink',3,tr('Связь и ИИ'),[],'M8 12l4-4 4 4-4 4zM2 6l4-4 5 5-4 4zM13 17l4-4 5 5-4 4zM4 12a8 8 0 0 0 8 8M3 21l3-3'],
+ [tr('Гараж'),4,tr('Vesla +1 · −6 солов'),[],'M3 15v-5h11l6 4v2h-2M8 16h6M5 10 7 5h6l2 5M9 5V2m-3 17a2.5 2.5 0 1 0 0-5 2.5 2.5 0 1 0 0 5Zm10 0a2.5 2.5 0 1 0 0-5 2.5 2.5 0 1 0 0 5Z'],
+ ['Optiminus',4,tr('+1 место в рейсе'),[],'M4 7h16v13H4zM9 12v2m6-2v2M12 7V3M10 3h4M1 11v5m22-5v5M9 17h6']
+]
+function flightPromise(id){
+ const choices={
+  2:[['Урожай через два рейса. Уже уволил повара за пессимизм.','Harvest in two flights. Already fired the chef for pessimism.'],
+     ['Первая ферма на Марсе. Оценка — 40 млрд. Активы — лук.','First farm on Mars. Valuation $40B. Assets: one onion.'],
+     ['Вырастим салат на Марсе. Земля, ты больше не нужна. Кроме земли.','We’ll grow lettuce on Mars. We no longer need Earth. Except for the earth.']],
+  4:[['Купол с панорамным видом. Если всё пойдёт плохо, то с последним.','A dome with a view. Possibly your last.'],
+     ['Купол почти готов. Осталось придумать, как открывать окна.','Dome nearly ready. Still figuring out how to open a window.'],
+     ['Строю доступное жильё. До ближайшего соседа 225 млн км. Идеально.','Building affordable housing. Nearest neighbor: 140 million miles. Perfect.']],
+  5:[['Набираю 50 добровольцев. HR уже выбрал, кто вызвался.','Seeking 50 volunteers. HR has already decided who volunteered.'],
+     ['Первые 50 билетов в один конец. Обратный рейс в дорожной карте.','First 50 tickets are one-way. Return flights are on the roadmap.'],
+     ['Отправляю 50 человек. Резюме не нужно. Завещание в PDF.','Sending 50 people. Skip the résumé. Attach your will as a PDF.']]
+ }
+ return tx(...choices[id][(s.scenario??seed)%3])
+}
+const date=new Date().toISOString().slice(0,10)
+const seed=Math.floor(Date.parse(date)/86400000)
+const name=tr('Миссия ')+(english?date:date.split('-').reverse().join('.'))
+let mode='learn'
+try{if(localStorage.getItem('mars.academy.complete')==='1')mode='daily'}catch{}
+const initial=()=>({mode,site:-1,layout:emptyLayout(),life:newLife(),day:0,cash:11,price:100,crew:0,turn:0,base:[],promise:null,met:0,miss:0,history:[],log:tr('Возьми энергию и воду в один рейс. Или начни со StarDrink, чтобы обойти будущие бури.')})
+const has=(s,i)=>s.base.includes(i)
+const capacity=s=>has(s,8)?3:2
+const income=s=>Math.max(1,Math.floor(s.price/30))
+const storm=s=>((s.scenario??seed)+s.turn)%3===1 && s.turn>0
+const time=s=>30-(s.site===0?2:0)+(storm(s)&&!has(s,6)?16:0)-(has(s,7)?6:0)
+const need=(s,load,i)=>modules[i][3].filter(j=>!has(s,j)&&!load.includes(j))
+function target(s){
+ const order=[2,4,5]
+ return order.find(i=>i===5?s.crew===0:!has(s,i))
+}
+const priceOf=(state,i)=>modules[i][1]-((state.site===1&&i===1)||(state.site===2&&i===3)?3:sites[state.site]?.discount===i?2:0)
+const cost=(load,state=s)=>load.reduce((v,i)=>v+priceOf(state,i),0)
+function step(previous,{load,post,plan={}}){
+ const s=structuredClone(previous), wait=!load.length
+ if(over(s)||s.crew===100||load.length>capacity(s)||new Set(load).size!==load.length||
+ load.some(i=>!modules[i]||has(s,i)||need(s,load,i).length)||
+ (post&&(s.promise||wait||target(s)==null))||(!wait&&cost(load,s)>s.cash+(post?5:0)))throw Error(tr('Недоступный рейс'))
+ const order=placeOrder(s,load,plan)
+ s.history.push({load,post,plan:order.changes})
+ if(post){s.promise={id:target(s),left:2};s.cash+=5;s.price+=20}
+ let days=wait?18:time(s)
+ s.day+=days
+ if(s.day>=dayLimit(s)&&s.promise&&(s.day>dayLimit(s)||wait||!load.includes(s.promise.id))){
+ s.promise=null;s.miss++;s.price=Math.max(10,s.price-60)
+ }
+ if(!wait)s.turn++
+ const notes=[]
+ if(s.day>dayLimit(s)){s.log=tr('Срок вышел. ')+(wait?tr('Инвесторы не успели собрать деньги.'):tr('Ракета прибудет только на ')+s.day+tr('-й сол.'));return s}
+ s.cash-=cost(load,s)
+ s.layout=order.layout
+ for(const i of load)if(i===5)s.crew=Math.min(100,s.crew+50);else s.base.push(i)
+ if(!wait)notes.push(tr('Доставлено за ')+days+tr(' сол. · ')+load.map(i=>modules[i][0].toLowerCase()).join(', ')+'.')
+ if(s.promise&&!wait){
+ const p=s.promise
+ if(p.id===5?s.crew>0:has(s,p.id)){
+ s.met++;s.price+=10;s.promise=null;notes.push(tr('Обещание выполнено. Акция +10.'))
+ }else if(--p.left===0){
+ s.miss++;s.price=Math.max(10,s.price-60);s.promise=null;notes.push(tr('Срок сорван. Акция −60.'))
+ }}
+ const grant=wait?5:income(s)
+ s.cash+=grant
+ notes.push(tr('Инвесторы дали +')+grant+tr(' млн.'))
+ s.log=notes.join(' ')
+ return s
+}
+let s=initial(),load=[],post=false,best
+try{best=Number(localStorage.getItem('mars4'+date))}catch{}
+function toggle(i){
+ if(load.includes(i)){
+ load=load.filter(j=>j!==i)
+ for(let n=0;n<3;n++)load=load.filter(j=>!need(s,load,j).length)
+ }else load.push(i)
+ prepareOrder(i)
+ render()
+ if($('post').classList.contains('nextAction'))$('post').scrollIntoView({block:'nearest'})
+}
+function run(wait){
+ if(checkDeadline()||!missionAllows(wait)||surfaceCam||flight||roadDraft||pickMove||s.site<0||moving!==null||paused||over(s)||s.crew===100)return
+ const next=step(s,{load:wait?[]:load,post:!wait&&post,plan:draft})
+ if(!wait&&next.day<=dayLimit(s))startFlight(next,load)
+ else{
+  // Investment and transit consume simulation time even with motion disabled.
+  advanceLiving(Math.min(dayLimit(s)-s.day,next.day-s.day)/4,false)
+  if(extinct(s))return finish(s)
+  next.life=s.life;next.crew=s.crew
+  finish(next)
+ }
+}
+function finish(next){
+ hideCargo()
+ const deployed=!has(s,6)&&has(next,6)
+ const changed=s.site!==next.site||s.turn!==next.turn
+ if(s.frontier)next.frontier=s.frontier
+ s=next
+ if(changed)connectBase()
+ if(changed&&campaignModes[s.mode]&&!s.cities)beginCampaign()
+ if(!s.cities&&!s.frontier&&s.base.length&&(!guided()||s.crew>0))initFrontier(s)
+ if(extinct(s))s.log=tr('Все жители погибли. Последний дефицит — ')+goods[s.life.lastCause].name.toLowerCase()+'.'
+ clearDraft()
+ finishMode()
+ if(s.mode==='classic'&&won(s)&&(!best||s.day<best)){best=s.day;try{localStorage.setItem('mars4'+date,best)}catch{}}
+ load=[];post=false;render()
+ if(!over(s)){
+  if(deployed&&guided())openNetwork()
+  else broadcast(deployed?tr('StarDrink на орбите. Открой «Связь», чтобы подключить ИИ.'):s.log)
+ }
+ if(over(s))$(s.cities?'shareResult':won(s)?'continueCity':'again').focus({preventScroll:true})
+ if(innerWidth<=890)scrollTo(0,0)
+}
+function restart(){
+ if(flight)return
+ resetCampaign()
+ raceStart=null
+ hideCargo();pickMove=false;closeReports();s=initial();post=false;load=[];selected=0;resetBase();home();render();scrollTo(0,0)
+}
+$('trialReset').onclick=$('reset').onclick=$('again').onclick=restart
+$('launch').onclick=()=>run(false)
+$('wait').onclick=()=>run(true)
+$('post').onclick=()=>{post=!post;render()}
+modules.forEach(([title,price,hint,req,path],i)=>{
+ const btn=document.createElement('button')
+ btn.className='tile'
+ btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg><i></i><b>'+title+'</b><span></span>'
+ btn.onclick=()=>has(s,i)?inspectBuilding(i):toggle(i)
+ $('grid').append(btn)
+})
+const count=()=>s.base.filter(i=>i<5).length
+const epithet=()=>extinct(s)?tx('Последний акционер','Last shareholder'):s.life.lost?tx('Министр естественной убыли','Minister of attrition'):s.miss?tx('Переносчик пятниц','Friday rescheduler'):!s.met?tx('Инженер без аккаунта','Engineer without an account'):s.met>=3?tx('Мелон на максималках','Peak Melon'):tx('Умеренно богатый пророк','Moderately rich prophet')
+function joke(){
+ if(extinct(s))return tr('Последний дефицит — ')+goods[s.life.lastCause].name.toLowerCase()+tx('. В совете директоров потерь нет.','. No casualties on the board.')
+ if(s.life.lost)return tx('Погибло жителей — ','Lives lost: ')+s.life.lost+tx('. В отчёте это «органическое снижение расходов».','. The report calls it “organic cost reduction.”')
+ if(!won(s))return s.crew===50?tx('Вторая половина прочитала мелкий шрифт и осталась дома.','The other half read the fine print and stayed home.'):tx('У вас целая планета. Жильцы пока читают отзывы.','You own a planet. Potential tenants are reading the reviews.')
+ if(s.miss)return tx('Сроки сорваны. В Twerter объявили о запуске новой пятницы.','Deadline missed. A new Friday has been announced on Twerter.')
+ if(!s.met)return tx('Ни одного поста. Инженерам впервые дали поработать.','Zero posts. For once the engineers got some work done.')
+ return tx('Сто человек выжили. Мелон выложил фото с подписью «Я сделал это».','A hundred people survived. Melon posted a selfie captioned “I did it.”')
+}
+function render(){
+ $('stockLabel').textContent=s.cities?tr('Города'):tr('Акция')
+ $('day').innerHTML=guided()?String(s.day):'<em>'+Math.min(s.day,180)+'</em> / 180'
+ $('cash').textContent=s.cash+tr(' млн')
+ $('price').innerHTML=s.price>100?'<strong>'+s.price+' ↑</strong>':s.price<100?'<em>'+s.price+' ↓</em>':'100'
+ $('people').textContent=s.crew+' / 100'
+ $('mission').textContent=name+tr('   /   Системы ')+count()+tr(' из 5')
+ $('log').textContent=s.log
+ $('source').textContent=s.turn?tr('Центр управления  /  Рейсов ')+s.turn:tr('Центр управления')
+ const test=!s.cities&&s.crew===100&&!over(s)
+ $('trial').hidden=!test
+ $('landing').hidden=s.site>=0; $('play').hidden=s.site<0||over(s)||test;$('end').hidden=!over(s)
+ $('title').hidden=$('goal').hidden=!over(s)
+ $('title').textContent=over(s)?won(s)?tr('Колония автономна'):extinct(s)?tr('Колония погибла'):tr('Окно закрыто'):tr('100 человек на Марсе')
+ $('goal').textContent=over(s)?joke():tr('Засели базу до конца 180-го сола и снабжай 100 жителей 45 секунд.')
+ if(s.site<0){
+ $('source').textContent=tr('Управление')
+ $('log').textContent=innerWidth<891?tr('Вращай Марс пальцем, меняй масштаб двумя пальцами. Коснись метки, чтобы выбрать площадку.'):tr('Тяни мышью, чтобы вращать Марс. Колесо меняет масштаб. Нажми на метку площадки или выбери её справа.')
+ }else $('mission').textContent=sites[s.site].name+tr('   /   Системы ')+count()+tr(' из 5')
+ syncView()
+ updatePlanner()
+ if(s.cities){if(over(s))campaignResult();return}
+ if(over(s)){
+ $('rank').textContent=epithet()
+ $('score').textContent=won(s)?tr('За ')+s.day+' '+sol(s.day):s.crew+tr(' из 100 жителей')
+ $('recap').textContent=tr('Рейсов — ')+s.turn+tr('. Погибло — ')+s.life.lost+tr('. Обещаний выполнено — ')+s.met+tr(', сорвано — ')+s.miss+'. '+(won(s)?tr('Сможешь быстрее?'):extinct(s)?tr('Сблизь ферму, скважину и купол или купи ещё один ровер.'):count()<5?tr('Попробуй доставить зависимые системы вместе.'):tr('Гараж сокращает каждый следующий перелёт на 6 солов.'))
+ $('record').textContent=best?tr('Твой рекорд сегодня · ')+best+' '+sol(best):tr('Повтори миссию в тех же условиях')
+ showResult()
+ if(duel)$('record').textContent=duelOutcome()
+ return}
+ $('slots').textContent=tr('Рейс ')+(s.turn+1)+' · '+load.length+'/'+capacity(s)
+ ;[...$('grid').children].forEach((btn,i)=>{
+ const picked=load.includes(i),done=has(s,i),missing=need(s,load,i)
+ btn.disabled=!done&&(!!missing.length||!picked&&load.length===capacity(s))
+ btn.className='tile'+(done?' done':btn.disabled?' lock':'')
+ btn.setAttribute('aria-pressed',String(picked))
+ btn.querySelector('b').textContent=i===8?'Optiminus':modules[i][0]
+ btn.querySelector('i').textContent=done?'✓':(picked?'✓ ':'')+priceOf(s,i)
+ btn.querySelector('span').textContent=done?tx('Осмотреть','Inspect'):i===5&&s.crew>50?tr('Свободно мест · ')+(100-s.crew):missing.length?tr('Нужно · ')+missing.map(j=>modules[j][0].toLowerCase()).join(' + '):modules[i][2]
+ })
+ $('forecast').innerHTML=(storm(s)?has(s,6)?'<strong>'+tr('Буря · StarDrink ведёт ракету')+'</strong>':'<em>'+tr('Буря · +16 солов')+'</em>':tr('Ясно'))+tr(' · В пути ')+time(s)+tr(' сол. · Прибытие ')+(s.day+time(s))+tr('-й сол')
+ const p=s.promise,t=p?p.id:target(s),btn=$('post')
+ btn.disabled=!!p||t==null
+ btn.setAttribute('aria-pressed',String(post))
+ btn.innerHTML=t==null?'<b>'+tr('Все обещания закрыты. Осталось заселить базу.')+'</b>':'<div class="row mono">'+(p?tr('Обещано · последний рейс'):post?tr('✓ Пост в Twerter'):tr('Пост в Twerter'))+'<span>'+(p?tr('Акция −60 при срыве'):tr('+5 млн · акция +20'))+'</span></div><b>'+tr('«')+flightPromise(t)+tr('»')+'</b><span>'+tr('Цель — ')+modules[t][0].toLowerCase()+(p?tr(' в этом рейсе.'):tr(' за 2 рейса. Акция +10 за успех, −60 за срыв.'))+'</span>'
+ const diff=cost(load)-s.cash-(post?5:0)
+ $('wait').disabled=paused
+ $('launch').disabled=paused||!load.length||diff>0
+ $('launch').textContent=paused?tr('Симуляция на паузе'):!load.length?tr('Выбери груз для старта'):diff>0?tr('Не хватает ')+diff+tr(' млн'):tr('Запустить за ')+cost(load)+tr(' млн  ↗')
+ $('wait').textContent=tr('Привлечь 5 млн · +18 солов')
+ guideCargo()
+}
+function sol(n){
+ if(english)return n===1?'sol':'sols'
+ return n%100>=11&&n%100<=14?'солов':n%10===1?'сол':n%10>=2&&n%10<=4?'сола':'солов'
+}
+// Звёздный фон для сцены и карточки
+function canvas(w,h){let c=document.createElement('canvas');c.width=w;c.height=h;return c}
+let randState=7907
+function rand(){randState=(Math.imul(randState,1664525)+1013904223)>>>0;return randState/4294967296}
+const stars=canvas(800,800),sky=stars.getContext('2d')
+for(let i=0;i<450;i++){sky.fillStyle='rgba(217,231,255,'+(.15+rand()**3*.62)+')';sky.beginPath();sky.arc(rand()*800,rand()*800,.3+rand()**3*1.35,0,Math.PI*2);sky.fill()}
+document.body.style.setProperty('--stars','url('+stars.toDataURL()+')')
+</script>
+<script src="airlift.js"></script>
+<script src="cities.js"></script>
+<script src="assets/brands/marks.js"></script>
+<script src="insignia.js"></script>
+<script src="render.js"></script>
+<script src="mars.js"></script>
+<script src="fleet.js"></script>
+<script src="roads.js"></script>
+<script src="models.js"></script>
+<script src="incidents.js"></script>
+<script src="incident-camera.js"></script>
+<script src="surface.js"></script>
+<script src="game.js"></script>
+<script src="missions.js"></script>
+<script src="network.js"></script>
+<script src="resupply.js"></script>
+<script src="air.js"></script>
+<script src="urban.js"></script>
+<script src="satire.js"></script>
+<script src="campaign.js"></script>
+<script src="dispatch.js"></script>
+<script src="coach.js"></script>
+<script src="share.js"></script>
+<script src="sound-bank.js"></script>
+<script src="soundtrack.js"></script>
+<script src="sound.js"></script>
+<script>
+if(gl){
+ render()
+ matchMedia('(max-width: 890px)').addEventListener('change',()=>{if(choosing())render()})
+ requestAnimationFrame(frame)
+}
+</script>
+</html>

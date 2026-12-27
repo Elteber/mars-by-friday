@@ -1,0 +1,87 @@
+/* Keep the six landing sites aligned with the numbered markers. */
+#choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+#choices .site{min-width:0;gap:7px;padding:5px 4px;min-height:53px}
+#choices .site i{width:26px;height:26px;font-size:12px}
+#choices .site b{font-size:14px}
+#choices .site span{display:none}
+#perk{display:block;color:var(--mint);font-size:14px;margin:0 0 12px}
+#locations button.built:not([aria-pressed=true]) i{background:#0b2831;color:var(--mint);border:2px solid currentColor}
+.tools #globe{width:auto;padding-inline:12px;border-radius:22px;font-size:13px;color:var(--mint)}
+body:not([data-mode=free]) #globe span{display:none}
+[data-mode=air] :is(#dock,#guide,#mission,#surfaceBtn,.tools,#radio,#trial,#gauges,#lifeTotal,#atmosphere){display:none}
+#airPanel{position:fixed;z-index:3;top:50%;left:var(--pad);transform:translateY(-46%);
+ width:min(360px,39vw);background:linear-gradient(115deg,#162838f7,#0b1422f5);border-left:3px solid var(--mint);
+ padding:12px 17px 17px;clip-path:var(--cut);max-height:calc(100dvh - 124px);overscroll-behavior:contain;overflow:auto}
+#airPanel button,#airPanel select{min-height:44px}
+#airPanel h2{font-size:19px;text-align:center;text-wrap:balance}
+#airPanel p{font-size:14px;line-height:1.35;text-wrap:pretty}
+#airCount{color:var(--mint)}
+#airPanel :is(#airZoom,#airClose){font-size:13px;border:0;background:transparent;color:var(--grey);padding:0 4px}
+#airPanel :is(#airZoom,#airClose):hover{color:white;text-decoration:underline}
+#airPrev,#airNext{min-width:44px;font-size:24px;padding:0}
+#airProduct{font-size:14px;color:#ffb57e}
+#airStock{display:flex;justify-content:space-between;font-size:13px;font-weight:650;margin:12px 0}
+#airRoute label{flex:1;min-width:0;font-size:10px}
+#airRoute label+label{flex:1.3}
+#airPanel select{width:100%;margin-top:4px;font:600 14px system-ui;letter-spacing:0;padding:0 5px;text-transform:none;color:#fff7e9}
+#airPanel select:disabled{background:transparent;color:var(--grey);opacity:1}
+#airStatus{margin-top:12px;font-weight:600}
+#airProgress{display:block;width:100%;height:7px;margin:7px 0 14px;accent-color:var(--mint)}
+#airAction{width:100%;background:var(--orange);color:#28180e;clip-path:var(--cut);border:0;border-radius:0;font-size:15px}
+#airAction:focus-visible{outline-offset:-4px;outline-color:#111b26}
+#airAction:hover:enabled{filter:brightness(1.13)}
+#airAction:disabled,#airAction.stopping{background:#29394d;color:#e3eefa}
+#airAction.stopping:focus-visible{outline-color:white}
+@media(min-width:761px) and (max-width:1070px){
+ #choices .site b{font-size:13px}
+ #choices .site i{display:none}
+ #airPanel{padding-inline:11px}
+ .tools #zoom{display:none}
+ .tools #globe{padding-inline:8px}
+ body:has(#networkBtn:not([hidden])) .tools{bottom:calc(var(--pad) + 108px)}
+}
+@media(max-width:760px){
+ #choices{grid-template-columns:repeat(3,minmax(0,1fr));margin-block:4px 7px;gap:2px}
+ #choices .site{min-height:44px;padding:0 2px}
+ #choices .site b{font-size:12px}
+ #perk{font-size:12px;margin-bottom:8px}
+ #locations button span{display:none}
+ #locations button[aria-pressed=true] span{display:block}
+ body:not(.walking) #surfaceBtn{width:44px;font-size:0;gap:0}
+ body:not(.walking) .tools #globe{width:auto;padding-inline:9px;font-size:12px;gap:4px}
+ #airPanel{width:min(410px,calc(100vw - 20px));top:auto;bottom:max(9px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:5px 12px 10px;max-height:55dvh}
+ #airPanel h2{font-size:17px}
+ #airPanel p,#airProduct{font-size:13px}
+ #airPanel #airHelp{line-height:1.25}
+ #airCount{font-size:10px;letter-spacing:.7px}
+ #airProgress,#airStock{margin:5px 0 7px}
+ #airStatus{margin-top:6px}
+ #airPanel select{font-size:13px}
+}
+@media(max-width:360px){
+ #airPanel h2{font-size:15px}
+ body:not(.walking) .tools #globe svg{display:none}
+ [data-mode=air] #locations button span{display:none}
+ #airCount{letter-spacing:0}
+}
+@media(max-height:700px) and (orientation:portrait){
+ #choices .site{min-height:38px}
+ #choices .site b{font-size:11px}
+ #airPanel #airRoute:not([hidden])~#airProgress{display:none}
+ #airPanel:has(#airRoute:not([hidden])) #airHelp{display:none}
+ #airPanel #airProgress{height:4px}
+ #airPanel #airStock{font-size:12px}
+ #airPanel #airStatus{font-size:12px}
+ #airPanel{max-height:56dvh}
+}
+@media(max-height:590px) and (orientation:landscape){
+ #choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #choices .site{min-height:35px}
+ #choices .site i,#airHelp,#airProgress{display:none}
+ #airPanel{inset:56px auto auto 10px;width:min(42vw,360px);transform:none;padding:0 9px 6px;max-height:calc(100dvh - 62px)}
+ #airPanel h2,#airPanel select,#airAction{font-size:13px}
+ #airPanel p,#airStock{font-size:12px;margin:5px 0}
+ #airCount{font-size:10px;letter-spacing:.5px}
+ body:not(.walking) .tools #globe{font-size:11px;gap:2px;padding:0 5px}
+ body:not(.walking) .tools #globe svg{display:none}
+}
