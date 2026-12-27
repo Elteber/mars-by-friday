@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>StarDrink</title>
+  <path fill="#a5eaff" d="M12 14h37l-7 43H21z"/>
+  <path fill="#1e66bf" d="M18 22h26l-5 31H24z"/>
+  <path stroke="#a5eaff" stroke-width="4" d="m34 17 5-11h13"/>
+  <path fill="#ffe075" d="m32 18 3.2 7.8 8.3.8-6.3 5.7 1.8 8.3-7-4.4-7 4.4 1.8-8.3-6.3-5.7 8.3-.8z"/>
+  <path fill="#5cf1ef" d="M12 35C-4 49 17 47 37 38c12-5 20-12 15-15 17-3 10 10-11 20C12 56-10 53 12 35Z"/>
+  <path stroke="#0f2030" stroke-width="2.2" d="M16 45q16-2 31-11"/>
+  <circle cx="55" cy="38" r="3" fill="#ffe075"/>
+</svg>

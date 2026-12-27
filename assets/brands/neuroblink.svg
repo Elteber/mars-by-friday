@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>NeuroBlink</title>
+  <g stroke="#ff8bc1" stroke-width="4" stroke-linecap="round">
+  <path d="M3 32q29-34 58 0-29 34-58 0Z"/>
+  <path d="M32 13V6M15 17l-5-6m39 6 5-6M32 51v7"/>
+  </g>
+  <circle cx="32" cy="32" r="12" fill="#aa77f9"/>
+  <path fill="#fff1ed" d="m36 17-15 17h9l-2 13 15-18h-9z"/>
+  <g fill="#ffc7df"><circle cx="10" cy="11" r="3.5"/><circle cx="54" cy="11" r="3.5"/><circle cx="32" cy="6" r="3.5"/><circle cx="32" cy="58" r="3.5"/></g>
+</svg>

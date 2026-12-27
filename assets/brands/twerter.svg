@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>Twerter</title>
+  <path fill="#58d5ff" d="M1 22c11 4 20 2 28-5 8-7 16-9 24-2l10 3-8 7c1 16-8 26-24 27l-14 9 2-12C12 46 8 40 6 34l14 1C9 32 4 28 1 22Z"/>
+  <path fill="#288bea" d="M55 25q0 25-24 27l-14 9 2-12q-8-4-10-10 29 10 46-14Z"/>
+  <path fill="#e1fcff" d="M2 12q14 6 30 1L21 23Q8 23 2 12Z"/>
+  <path fill="#122039" d="m35 22 14-6-2 7zM20 26h15q0 14-21 13 12-4 6-13Z"/>
+  <path fill="#ffe59e" d="m52 16 11 2-8 7z"/>
+</svg>

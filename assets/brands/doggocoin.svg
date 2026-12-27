@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>DoggoCoin</title>
+  <circle cx="32" cy="32" r="30" fill="#ee8227"/>
+  <circle cx="32" cy="30" r="28" fill="#ffdb64"/>
+  <circle cx="32" cy="30" r="23" stroke="#cc7124" stroke-width="3"/>
+  <path fill="#152238" d="M13 16q0-6 12 3 7-3 14 0 12-10 12-3l-2 14q4 9-6 15-11 6-22 0-10-6-6-15z"/>
+  <path fill="#ffaf42" d="m17 18 9 6q6-3 12 0l9-6-2 12q3 10-13 14-16-3-13-14z"/>
+  <path fill="#fff5cf" d="M18 33q7 4 10 0 4-4 8 0 3 4 10 0-1 11-14 12T18 33"/>
+  <g fill="#13243b"><circle cx="25" cy="30" r="2.3"/><circle cx="39" cy="30" r="2.3"/><path d="M28 35q4-3 8 0l-4 4z"/></g>
+  <path stroke="#13243b" stroke-width="1.8" stroke-linecap="round" d="M27 39q2 3 5-1 3 4 5 1"/>
+  <path fill="#fff6c6" d="m52 2 2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>StarSheep</title>
+  <path fill="#f3edff" d="M14 44C-1 48-3 30 8 27c-4-10 4-17 13-14 3-11 20-11 23 0 12-2 16 7 12 14 12 5 7 22-6 17L39 49H25z"/>
+  <path fill="#9696fe" d="M13 44C6 46 1 41 2 35q4 5 16 1l14 8 15-8q11 6 15-2-1 11-11 10L32 57z"/>
+  <path fill="#141d35" d="M14 23c7-6 13-4 18 2 6-6 11-8 18-2l-5 7 11 1-7 9-5-3-5 15-7 4-7-4-5-15-6 3-6-9 11-1z"/>
+  <path fill="#ffba58" d="M32 6l3 7 8 2-8 3-3 7-3-7-8-3 8-2zM26 54l6 3 6-3-6 10z"/>
+  <path fill="#9ffff1" d="m21 31 9 3-2 4-5-1zm22 0-9 3 2 4 5-1z"/>
+  <path fill="#fff" d="M28 45h8l-4 4z"/>
+</svg>

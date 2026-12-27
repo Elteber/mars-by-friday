@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>Optiminus</title>
+  <path fill="#fc793c" d="m32 3 22 12v32L32 61 10 47V15z"/>
+  <path fill="#ffc16b" d="m32 3 22 12-10 5H20l-10-5z"/>
+  <path fill="#fff0d4" d="M2 23h6v17H2zm54 0h6v17h-6zM14 17l9 5h18l9-5v21l-10 6H24l-10-6z"/>
+  <rect x="14" y="23" width="36" height="16" rx="8" fill="#111f32"/>
+  <rect x="21" y="29" width="22" height="4" rx="2" fill="#65fbe1"/>
+  <path fill="#122133" d="M25 47h14l-7 6z"/>
+</svg>

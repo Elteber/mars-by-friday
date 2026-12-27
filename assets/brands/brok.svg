@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>Brok</title>
+  <path fill="#70ffda" d="M4 23 15 11h30l14 12v23L45 56H21L9 62l1-14-6-5Z"/>
+  <path fill="#16afae" d="M10 48h32l17-10v8L45 56H21L9 62z"/>
+  <path fill="#101c30" d="M10 27q0-6 7-6h29q7 0 7 6v10q0 7-7 7H17q-7 0-7-7z"/>
+  <path stroke="#bffff1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="m18 28 6 5-6 5m15-1h10"/>
+  <path fill="#ff8745" d="m51 0 3 8 9 2-9 3-3 8-3-8-8-3 8-2z"/>
+</svg>
